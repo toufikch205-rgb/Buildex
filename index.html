@@ -206,18 +206,30 @@ section{padding:68px 0}
 </div></footer>
 
 <script>
-/* ===== إعدادات التواصل: عدّلها بمعلوماتك الحقيقية ===== */
+/* ===== قاعدة البيانات (Supabase): المفتاح عام ومخصص للإضافة فقط ===== */
+var SB={url:"https://qdftusgxggeubefcuglk.supabase.co",key:"sb_publishable_eFqhQyKzNFEtwuAil07ATg_w96Ga6vo"};
+/* ===== اختياري: بعد الحفظ يفتح واتساب أو البريد أيضًا (اتركهما فارغين لتعطيل ذلك) ===== */
 var CONTACT={ whatsapp:"", /* مثال: 213550000000 (بدون + أو أصفار) */ email:"" /* مثال: hello@yourdomain.com */ };
 document.getElementById("y").textContent=new Date().getFullYear();
 document.getElementById("f").addEventListener("submit",function(e){
   e.preventDefault();
   var v=function(i){return document.getElementById(i).value.trim()};
-  var ok=document.getElementById("ok"); ok.style.display="block";
+  var ok=document.getElementById("ok"),btn=e.target.querySelector("button[type=submit]");
+  ok.style.display="block";
   if(!v("n")||!v("p")||!v("m")){ok.textContent="يرجى تعبئة الاسم ووسيلة التواصل ولمحة عن المشروع.";return}
-  var txt="مرحبًا Buildex،\nالاسم: "+v("n")+"\nللتواصل: "+v("p")+"\nنوع المشروع: "+document.getElementById("t").value+"\n\n"+v("m");
-  if(CONTACT.whatsapp){ok.textContent="جارٍ فتح واتساب...";location.href="https://wa.me/"+CONTACT.whatsapp+"?text="+encodeURIComponent(txt)}
-  else if(CONTACT.email){ok.textContent="جارٍ فتح بريدك...";location.href="mailto:"+CONTACT.email+"?subject="+encodeURIComponent("طلب مشروع جديد")+"&body="+encodeURIComponent(txt)}
-  else{ok.textContent="النموذج جاهز، لكن وسيلة الاستلام لم تُضبط بعد (CONTACT في آخر الصفحة)."}
+  if(v("p").length<3){ok.textContent="يرجى كتابة رقم هاتف أو بريد صحيح.";return}
+  var row={name:v("n"),contact:v("p"),project_type:document.getElementById("t").value,project_brief:v("m")};
+  btn.disabled=true;ok.textContent="جارٍ إرسال طلبك...";
+  fetch(SB.url+"/rest/v1/project_requests",{method:"POST",headers:{"apikey":SB.key,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(row)})
+  .then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    e.target.reset();btn.disabled=false;
+    ok.textContent="تم استلام طلبك بنجاح. سنتواصل معك قريبًا.";
+    var txt="مرحبًا Buildex،\nالاسم: "+row.name+"\nللتواصل: "+row.contact+"\nنوع المشروع: "+row.project_type+"\n\n"+row.project_brief;
+    if(CONTACT.whatsapp){location.href="https://wa.me/"+CONTACT.whatsapp+"?text="+encodeURIComponent(txt)}
+    else if(CONTACT.email){location.href="mailto:"+CONTACT.email+"?subject="+encodeURIComponent("طلب مشروع جديد")+"&body="+encodeURIComponent(txt)}
+  })
+  .catch(function(){btn.disabled=false;ok.textContent="تعذّر إرسال الطلب. تحقق من اتصالك وحاول مجددًا."});
 });
 </script>
 </body>
