@@ -192,7 +192,7 @@ section{padding:68px 0}
       </div>
       <div><label for="t">نوع المشروع</label>
         <select id="t"><option>تطبيق هاتف (iOS / Android)</option><option>منصة خدمية متكاملة</option><option>تصميم UI/UX فقط</option><option>لست متأكدًا بعد</option></select></div>
-      <div><label for="m">فكرة المشروع</label><textarea id="m" required></textarea></div>
+      <div><label for="m">لمحة عن المشروع</label><textarea id="m" required></textarea></div>
       <button class="btn" type="submit">أرسل الطلب &larr;</button>
       <p class="ok" id="ok" role="status"></p>
     </form>
@@ -213,7 +213,7 @@ document.getElementById("f").addEventListener("submit",function(e){
   e.preventDefault();
   var v=function(i){return document.getElementById(i).value.trim()};
   var ok=document.getElementById("ok"); ok.style.display="block";
-  if(!v("n")||!v("p")||!v("m")){ok.textContent="يرجى تعبئة الاسم ووسيلة التواصل وفكرة المشروع.";return}
+  if(!v("n")||!v("p")||!v("m")){ok.textContent="يرجى تعبئة الاسم ووسيلة التواصل ولمحة عن المشروع.";return}
   var txt="مرحبًا Buildex،\nالاسم: "+v("n")+"\nللتواصل: "+v("p")+"\nنوع المشروع: "+document.getElementById("t").value+"\n\n"+v("m");
   if(CONTACT.whatsapp){ok.textContent="جارٍ فتح واتساب...";location.href="https://wa.me/"+CONTACT.whatsapp+"?text="+encodeURIComponent(txt)}
   else if(CONTACT.email){ok.textContent="جارٍ فتح بريدك...";location.href="mailto:"+CONTACT.email+"?subject="+encodeURIComponent("طلب مشروع جديد")+"&body="+encodeURIComponent(txt)}
